@@ -1,0 +1,77 @@
+#include <SFML/Graphics.hpp>
+#include <iostream>
+#include <vector>
+using namespace std;
+
+struct Character {
+    string name;
+    int health;
+    sf::Sprite sprite;
+};
+
+int main() {
+    sf::RenderWindow window(sf::VideoMode(1000, 600), "Dragon Ball Super Game");
+
+    // Load textures
+    sf::Texture gokuTex, beerusTex, jirenTex, bgTex;
+    gokuTex.loadFromFile("goku.png");
+    beerusTex.loadFromFile("beerus.png");
+    jirenTex.loadFromFile("jiren.png");
+    bgTex.loadFromFile("background.jpg");
+
+    sf::Sprite background(bgTex);
+
+    Character goku{"Goku", 100, sf::Sprite(gokuTex)};
+    Character beerus{"Beerus", 100, sf::Sprite(beerusTex)};
+    Character jiren{"Jiren", 150, sf::Sprite(jirenTex)};
+
+    goku.sprite.setPosition(100, 300);
+    beerus.sprite.setPosition(650, 300);
+
+    int storyStage = 1;
+
+    sf::Font font;
+    font.loadFromFile("arial.ttf");
+    sf::Text storyText("", font, 24);
+    storyText.setPosition(20, 20);
+    storyText.setFillColor(sf::Color::Yellow);
+
+    while (window.isOpen()) {
+        sf::Event event;
+        while (window.pollEvent(event)) {
+            if (event.type == sf::Event::Closed)
+                window.close();
+        }
+
+        // Player movement
+        if (sf::Keyboard::isKeyPressed(sf::Keyboard::Left))
+            goku.sprite.move(-0.5f, 0);
+        if (sf::Keyboard::isKeyPressed(sf::Keyboard::Right))
+            goku.sprite.move(0.5f, 0);
+
+        // Attack
+        if (sf::Keyboard::isKeyPressed(sf::Keyboard::Space)) {
+            beerus.health -= 1;
+        }
+
+        // Storyline
+        if (beerus.health <= 0 && storyStage == 1) {
+            storyStage = 2;
+            beerus = jiren;
+            beerus.sprite.setPosition(650, 300);
+        }
+
+        if (storyStage == 1)
+            storyText.setString("Saga 1: Battle of Gods - Defeat Beerus!");
+        else if (storyStage == 2)
+            storyText.setString("Saga 2: Tournament of Power - Defeat Jiren!");
+
+        window.clear();
+        window.draw(background);
+        window.draw(goku.sprite);
+        window.draw(beerus.sprite);
+        window.draw(storyText);
+        window.display();
+    }
+    return 0;
+}
